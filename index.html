@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>心聲留聲機</title>
+<meta name="claude:search" content="繁體中文的情緒降溫與溝通小工具，吵架後先把心聲留下，再填寫五個問題、對照雙方視角，並生成一段溫柔的回饋文字。柔和的薰衣草紫與鼠尾草綠配色、襯線字體。類似情侶或家人的衝突修復、非暴力溝通日記。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&display=swap">
+<style>
+:root{--bg:#f3f2f5;--card:#fbfaf9;--ink:#3b3846;--mute:#7a7685;--lav:#9a8cc4;--lav-s:#e8e4f3;--sage:#8fa98a;--sage-s:#e3ebe0;--line:#dcd9e3;--hint:#f0eef6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#201f26;--card:#2a2831;--ink:#e9e6ef;--mute:#a09bad;--lav:#b3a6dc;--lav-s:#3a3550;--sage:#a3bd9e;--sage-s:#2f3b2f;--line:#3e3b49;--hint:#332f42}}
+:root[data-theme="dark"]{--bg:#201f26;--card:#2a2831;--ink:#e9e6ef;--mute:#a09bad;--lav:#b3a6dc;--lav-s:#3a3550;--sage:#a3bd9e;--sage-s:#2f3b2f;--line:#3e3b49;--hint:#332f42}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.9;font-size:16px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:1.9rem;margin:.4em 0 .2em;letter-spacing:.08em;font-weight:600}
+h2{font-size:1.25rem;margin:0 0 .4em;font-weight:600}
+p{margin:.4em 0}
+.sub{color:var(--mute)}
+nav{display:flex;gap:6px;background:var(--lav-s);padding:5px;border-radius:999px;margin:18px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:.9rem;color:var(--mute);padding:8px 4px;border-radius:999px;cursor:pointer;transition:background .3s,color .3s}
+nav button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 6px rgba(120,100,170,.18)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;margin:14px 0}
+.entry{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .3s,border-color .3s}
+.entry:hover{transform:translateY(-2px);border-color:var(--lav)}
+.entry.s{background:var(--sage-s)}.entry.l{background:var(--lav-s)}
+.btn{font:inherit;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;background:var(--lav);color:#fff;transition:filter .3s,transform .2s}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+.btn.g{background:none;border:1px solid var(--lav);color:var(--lav)}
+.btn.s{background:var(--sage);color:#1f2a1f}
+.btn.t{background:none;color:var(--mute);padding:6px 12px;font-size:.85rem;border:1px dashed var(--line)}
+:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+label.q{display:block;font-weight:600;margin-bottom:2px}
+.hint{background:var(--hint);border-radius:14px;padding:10px 14px;font-size:.88rem;color:var(--mute);margin:6px 0 10px;white-space:pre-line}
+textarea{width:100%;min-height:96px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;resize:vertical;line-height:1.8}
+textarea:focus{outline:2px solid var(--lav);border-color:transparent}
+textarea:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 16px;border-radius:999px;cursor:pointer;transition:all .25s}
+.chip[aria-pressed=true]{background:var(--lav-s);border-color:var(--lav);color:var(--ink)}
+.sw{display:flex;align-items:center;gap:8px;font-size:.9rem;margin-top:8px;cursor:pointer}
+.prog{height:6px;background:var(--lav-s);border-radius:9px;overflow:hidden;margin:6px 0 16px}
+.prog i{display:block;height:100%;background:var(--sage);transition:width .5s}
+.cmp{border-left:4px solid var(--sage);padding:4px 0 4px 14px;margin:14px 0}
+.cmp b{display:block;font-size:.85rem;color:var(--mute);font-weight:400}
+.seg{display:inline-flex;background:var(--lav-s);border-radius:999px;padding:4px;margin-bottom:6px}
+.seg button{font:inherit;border:0;background:none;padding:6px 16px;border-radius:999px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--sage);color:#1f2a1f;padding:12px 26px;border-radius:999px;opacity:0;pointer-events:none;transition:all .45s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.view{display:none}.view.on{display:block;animation:in .5s}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.count{font-size:.8rem;color:var(--mute)}
+#cardbox{display:none;text-align:center;margin-top:18px}
+#cardbox img{width:100%;max-width:340px;border-radius:20px;box-shadow:0 6px 24px rgba(120,100,170,.25)}
+#cardbox .row{justify-content:center}
+.ok{color:var(--sage);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>🎵 心聲留聲機</h1>
+  <p class="sub">情緒可以有聲音，可以在這裡把你的聲音留下來🎵<br>不需要急著辯解，先深呼吸，慢慢來。</p>
+</header>
+<nav id="nav">
+  <button data-go="home">首頁</button>
+  <button data-go="f1">心聲留聲機</button>
+  <button data-go="f2">心聲轉譯機</button>
+</nav>
+
+<section class="view" id="v-home">
+  <button class="card entry l" data-go="f1"><h2>功能一：心聲留聲機</h2><p class="sub">單人卸載區。安靜地把吵架的經過與心裡的話放下來，不想寫的可以略過。</p></button>
+  <button class="card entry s" data-go="f2"><h2>功能二：心聲轉譯機</h2><p class="sub">用五個問題整理心情，對照雙方視角，再生成一段溫柔的話。</p></button>
+  <div class="row"><button class="btn g" id="demo">一鍵填入示範情境</button><button class="btn t" id="reset">清除所有內容</button></div>
+  <p class="count">內容只存在這個瀏覽器裡，重新整理也不會弄丟。</p>
+</section>
+
+<section class="view" id="v-f1">
+  <div class="card">
+    <h2>功能一：心聲留聲機</h2>
+    <p class="sub">可略過。寫到哪裡算哪裡，每一格都是為你自己留的。</p>
+    <label class="q" for="f1.a">吵架的內容</label>
+    <textarea id="f1.a" data-k="f1.a"></textarea>
+    <div class="hint">試著用「今天因為……而起了爭執」開頭，先寫下事情發生的經過，盡量先描述發生的事。</div>
+
+    <label class="q" for="f1.b" style="margin-top:18px">和對方意見不同的地方</label>
+    <textarea id="f1.b" data-k="f1.b"></textarea>
+    <div class="hint">我們在哪裡出現了分歧？例如：對這件事的看法不同、在意的重點不一樣，或是期待落空了？</div>
+
+    <label class="q" for="f1.c" style="margin-top:18px">在氣頭上說的不理性的話（可略過）</label>
+    <textarea id="f1.c" data-k="f1.c"></textarea>
+    <div class="hint">當下脫口而出、現在回想起來有點重或不太理性的話。寫下來就好，你可以選擇只留給自己看，或交給 AI 幫你轉化。</div>
+    <div class="row">
+      <button class="btn t" data-skip="c">略過此題</button>
+      <label class="sw"><input type="checkbox" id="priv" data-k="f1.priv"> 只留給自己看／不直接把刺耳原句丟給對方</label>
+    </div>
+
+    <label class="q" for="f1.d" style="margin-top:18px">在氣頭上的話背後想要表達什麼（可略過）</label>
+    <textarea id="f1.d" data-k="f1.d"></textarea>
+    <div class="hint">那句衝動的話底下，其實藏著什麼？是覺得委屈、害怕被忽略、太累了，還是希望被理解？</div>
+    <div class="row"><button class="btn t" data-skip="d">略過此題</button></div>
+
+    <div class="row" style="margin-top:22px"><button class="btn" id="save1">留下我的聲音</button></div>
+    <div id="after1" class="card" style="display:none;background:var(--sage-s)">
+      <p class="ok">成功留聲🎵 你的聲音已經被好好收起來了。</p>
+      <button class="btn s" data-go="f2">接著去整理心聲轉譯機</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-f2">
+  <div id="qs">
+    <div class="card">
+      <h2>交換視角前的五個小問題</h2>
+      <div class="prog"><i id="bar"></i></div>
+      <label class="q" for="f2.q1">1. 發生了什麼事？</label>
+      <textarea id="f2.q1" data-k="f2.q1"></textarea>
+      <div class="hint">用幾句簡單的話描述這場衝突的來龍去脈（例如：我們為了晚餐／約定時間／家務分工起了爭執）。</div>
+
+      <label class="q" style="margin-top:18px">2. 我現在有什麼感受？</label>
+      <div class="chips" id="chips"></div>
+      <div class="hint">現在冷靜一點後，你心裡是什麼感覺？可以選一個或多個：生氣、難過、委屈、失望、焦慮、不被理解。</div>
+
+      <label class="q" for="f2.q3" style="margin-top:18px">3. 我為什麼會有這個感受？</label>
+      <textarea id="f2.q3" data-k="f2.q3"></textarea>
+      <div class="hint">• 我真正介意的是什麼？
+• 我希望對方理解什麼？
+• 這件事觸碰到我什麼需求？</div>
+
+      <label class="q" for="f2.q4" style="margin-top:18px">4. 如果站在對方的角度呢？</label>
+      <textarea id="f2.q4" data-k="f2.q4"></textarea>
+      <div class="hint">• 對方可能在擔心什麼？
+• 對方是不是有我還不知道的考量？
+• 如果我是對方，我可能會怎麼想？</div>
+
+      <label class="q" for="f2.q5" style="margin-top:18px">5. 我希望怎麼解決？</label>
+      <textarea id="f2.q5" data-k="f2.q5"></textarea>
+      <div class="hint">接下來你希望我們怎麼做，會讓這件事比較舒服？例如：
+• 我希望對方理解我的感受。
+• 我希望我們可以各退一步。
+• 我希望對方給我一些空間。
+• 我希望能夠重新討論這件事。</div>
+      <div class="row" style="margin-top:20px"><button class="btn" id="send5">送出，進入心聲轉譯機</button></div>
+      <p class="count" id="err" style="color:#c0705f"></p>
+    </div>
+  </div>
+
+  <div id="tr" style="display:none">
+    <div class="card">
+      <h2>視角對照卡</h2>
+      <div class="seg" role="group" aria-label="切換檢視">
+        <button data-p="me">我的視角</button><button data-p="other">對方的視角（示範）</button>
+      </div>
+      <div id="cmp"></div>
+    </div>
+    <div class="card">
+      <h2>溫暖回饋</h2>
+      <p class="sub">根據你寫下的內容整理而成，你可以直接改成自己的說法。</p>
+      <textarea id="fb" style="min-height:200px"></textarea>
+      <div class="count" id="cnt"></div>
+      <div class="row">
+        <button class="btn g" id="regen">重新生成一次</button>
+        <button class="btn s" id="confirm">確認並準備傳送給對方</button>
+        <button class="btn" id="mkcard">生成心聲小卡</button>
+        <button class="btn t" id="back">回去修改五問</button>
+      </div>
+      <p id="st" class="ok"></p>
+      <div id="cardbox">
+        <img id="cardimg" alt="心聲小卡預覽">
+        <div class="row"><button class="btn s" id="savecard">儲存成圖片</button><button class="btn g" id="remake">依目前文字重新生成</button></div>
+        <p class="count" id="cardhint"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+var KEY="xinsheng_v1";
+var FEELS=["生氣","難過","委屈","失望","焦慮","不被理解"];
+var S={view:"home",f1:{a:"",b:"",c:"",d:"",priv:true},f2:{q1:"",q2:[],q3:"",q4:"",q5:""},fb:"",gen:0,stage:"q",confirmed:false,p:"me"};
+var OTHER={a:"今天因為約好的時間我遲到了，兩個人在電話裡越說越大聲。",b:"我覺得已經道歉了，卻還是被一直提起；對方在意的是被放在第二順位。",c:"（對方選擇只留給自己看）",d:"我其實是怕自己怎麼做都不夠好，也很累。"};
+function $(i){return document.getElementById(i)}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);for(var k in o)S[k]=o[k]}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function get(k){var p=k.split(".");return S[p[0]][p[1]]}
+function set(k,v){var p=k.split(".");S[p[0]][p[1]]=v;save()}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},2600)}
+function clean(s){return (s||"").replace(/\s+/g," ").replace(/[。．.!！?？\s]+$/,"").trim()}
+function clip(s,n){s=clean(s);return s.length>n?s.slice(0,n)+"…":s}
+
+function go(v){S.view=v;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+function render(){
+  ["home","f1","f2"].forEach(function(v){$("v-"+v).classList.toggle("on",S.view===v)});
+  document.querySelectorAll("#nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.go===S.view)});
+  document.querySelectorAll("[data-k]").forEach(function(e){
+    var v=get(e.dataset.k);if(e.type==="checkbox")e.checked=!!v;else e.value=v||""});
+  $("fb").value=S.fb;
+  document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",S.f2.q2.indexOf(c.textContent)>-1)});
+  $("qs").style.display=S.stage==="q"?"block":"none";
+  $("tr").style.display=S.stage==="t"?"block":"none";
+  document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.p===S.p)});
+  progress();
+  if(S.stage==="t"){cmp();count();$("st").textContent=S.confirmed?"已準備好，可以傳送給對方了🎵":""}
+}
+function progress(){
+  var f=S.f2,n=[f.q1,f.q2.length,f.q3,f.q4,f.q5].filter(function(x){return x}).length;
+  $("bar").style.width=(n/5*100)+"%"
+}
+function cmp(){
+  var me=S.p==="me",d=me?S.f1:OTHER,f=S.f2;
+  var c=me?(S.f1.priv?(S.f1.c?"（你選擇只留給自己看，不會直接送出）":""):S.f1.c):OTHER.c;
+  var stand=me?(clean(S.f1.a)||clean(f.q1)):OTHER.a;
+  function box(t,x){return x?'<div class="cmp"><b>'+t+'</b>'+esc(x)+'</div>':""}
+  $("cmp").innerHTML=box("各自的立場",stand)+box("分歧點",d.b)+box("自我覺察的不理性話語",c)+box("原本想表達的真正意思",d.d)+
+   (me&&f.q2.length?box("我現在的感受",f.q2.join("、")):"");
+  if(!$("cmp").innerHTML)$("cmp").innerHTML='<p class="sub">還沒有內容，先回去寫幾個字也可以。</p>'
+}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function count(){$("cnt").textContent="目前 "+$("fb").value.length+" 字（建議 120～220 字）"}
+
+function gen(){
+  var f=S.f2,g=S.f1,n=S.gen++,p=[];
+  var op=["剛剛那場爭執，我冷靜下來想了很久，想好好跟你說幾句。","吵完之後我一直在想我們，想用比較平靜的方式跟你聊聊。","我不太想讓這件事就這樣擱著，所以想慢慢告訴你我現在的心情。"];
+  p.push(op[n%3]);
+  var feel=f.q2.length?f.q2.slice(0,3).join("、"):"有些複雜";
+  var ev=clip(f.q1||g.a,34);
+  p.push((ev?"這次是為了"+ev+"，":"")+"我心裡其實覺得"+feel+"。");
+  if(clean(f.q3))p.push(["我真正在意的是："+clip(f.q3,40)+"。","說到底，我在意的是"+clip(f.q3,40)+"。","這件事碰到我心裡的是："+clip(f.q3,40)+"。"][n%3]);
+  if(clean(g.d))p.push("氣頭上我說的話有些急、有些重，但底下其實是"+clip(g.d,30)+"，那才是我想讓你知道的。");
+  else if(clean(g.c)&&!g.priv)p.push("氣頭上我說的話有點重，那不完全是我真正的意思。");
+  if(clean(f.q4))p.push("我也試著站在你的位置想："+clip(f.q4,40)+"。如果是我，可能也會有自己的顧慮。");
+  if(clean(f.q5))p.push(["我希望的是："+clip(f.q5,40)+"。","如果可以，我希望"+clip(f.q5,40)+"。"][n%2]);
+  p.push(["不用急著回我，等你準備好了，我們再慢慢談。","你想怎麼回都可以，我會好好聽。","不管你現在怎麼想，我都想先讓你知道：我還在這裡。"][n%3]);
+  S.fb=p.join("");S.confirmed=false;save();
+}
+
+var DL=null,cardBlob=null;
+DL=true;
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrapT(x,t,w){var L=[];t.split("\n").forEach(function(par){var cur="";for(var i=0;i<par.length;i++){var ch=par[i];if(x.measureText(cur+ch).width>w&&cur){L.push(cur);cur=ch}else cur+=ch}L.push(cur)});return L}
+function drawCard(text){
+  var W=1080,H=1440,F='"Noto Serif TC","Songti TC","PMingLiU",serif',c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#e8e4f3");g.addColorStop(1,"#e3ebe0");x.fillStyle=g;x.fillRect(0,0,W,H);
+  rr(x,70,70,W-140,H-140,56);x.fillStyle="#fbfaf9";x.fill();
+  x.textBaseline="alphabetic";x.textAlign="center";
+  x.fillStyle="#6f5fa3";x.font="600 60px "+F;x.fillText("🎵 心聲留聲機",W/2,210);
+  x.fillStyle="#6b8a66";x.font="32px "+F;x.fillText("想慢慢對你說的話",W/2,274);
+  x.strokeStyle="#dcd9e3";x.lineWidth=3;x.beginPath();x.moveTo(400,320);x.lineTo(680,320);x.stroke();
+  x.textAlign="left";x.fillStyle="#3b3846";
+  var maxH=H-420-250,s=46,L,lh;
+  for(;s>=26;s-=2){x.font=s+"px "+F;L=wrapT(x,text,W-300);lh=s*1.85;if(L.length*lh<=maxH)break}
+  L.forEach(function(l,i){x.fillText(l,150,420+i*lh)});
+  x.textAlign="center";x.fillStyle="#9a8cc4";x.font="28px "+F;
+  x.fillText(new Date().toLocaleDateString("zh-TW"),W/2,H-170);
+  x.fillStyle="#8fa98a";x.fillText("留下聲音，慢慢靠近",W/2,H-125);
+  return c}
+function mkCard(){
+  var t=$("fb").value.trim();
+  if(!t){toast("先有一段回饋，才能做成小卡");return}
+  var ready=document.fonts&&document.fonts.load?document.fonts.load('600 40px "Noto Serif TC"',t+"心聲留聲機"):Promise.resolve();
+  Promise.race([ready,new Promise(function(r){setTimeout(r,2500)})]).catch(function(){}).then(function(){
+    var c=drawCard(t);$("cardimg").src=c.toDataURL("image/png");
+    c.toBlob(function(b){cardBlob=b});
+    $("cardbox").style.display="block";
+    $("cardhint").textContent=DL?"":"這裡無法直接下載，請長按上方圖片存入相簿。";
+    $("cardbox").scrollIntoView({behavior:"smooth",block:"center"});
+  })}
+function saveCard(){
+  if(!cardBlob){toast("小卡還在準備中，請再按一次");return}
+  try{var u=URL.createObjectURL(cardBlob),l=document.createElement("a");l.href=u;l.download="心聲小卡.png";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("小卡已儲存🎵")}
+  catch(e){toast("無法直接儲存，請長按圖片存入相簿")}}
+function init(){
+  load();
+  var ch=$("chips");
+  FEELS.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;
+    b.onclick=function(){var a=S.f2.q2,i=a.indexOf(t);if(i>-1)a.splice(i,1);else a.push(t);save();render()};ch.appendChild(b)});
+  document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+  document.querySelectorAll("[data-k]").forEach(function(e){
+    e.addEventListener("input",function(){set(e.dataset.k,e.type==="checkbox"?e.checked:e.value);progress()});
+    e.addEventListener("change",function(){if(e.type==="checkbox")set(e.dataset.k,e.checked)})});
+  document.querySelectorAll("[data-skip]").forEach(function(b){b.onclick=function(){set("f1."+b.dataset.skip,"");render();toast("已略過，不用勉強自己")}});
+  $("save1").onclick=function(){save();$("after1").style.display="block";toast("成功留聲🎵");$("after1").scrollIntoView({behavior:"smooth",block:"center"})};
+  $("send5").onclick=function(){
+    var f=S.f2,n=[f.q1,f.q2.length,f.q3,f.q4,f.q5].filter(function(x){return x}).length;
+    if(n<3){$("err").textContent="再多寫幾題吧，至少完成三題，回饋才會貼近你的心情。";return}
+    $("err").textContent="";S.stage="t";S.p="me";gen();render();window.scrollTo({top:0,behavior:"smooth"})};
+  $("back").onclick=function(){S.stage="q";save();render()};
+  $("regen").onclick=function(){gen();render();toast("已重新整理出另一種說法")};
+  $("fb").addEventListener("input",function(){S.fb=this.value;S.confirmed=false;$("st").textContent="";save();count()});
+  $("confirm").onclick=function(){S.confirmed=true;save();$("st").textContent="已準備好，可以傳送給對方了🎵";toast("已確認，複製後就能傳給對方");
+    try{navigator.clipboard.writeText(S.fb)}catch(e){}};
+  document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;save();render()}});
+  $("demo").onclick=function(){
+    S.f1={a:"今天因為我加班太晚、忘了回訊息，晚餐又取消，兩個人在電話裡起了爭執。",b:"我覺得工作真的走不開，對方卻覺得自己一直被放在最後面。",c:"你根本不懂我有多累，每次都這樣！",d:"我其實是太累了，也怕自己再怎麼努力都得不到理解。",priv:true};
+    S.f2={q1:"因為晚餐被取消又沒及時說，我們在電話裡吵了起來",q2:["委屈","不被理解"],q3:"我真正介意的是自己的辛苦沒有被看見，我希望對方知道我不是不在乎",q4:"對方可能一直在等我，擔心自己不重要，也許他也很累",q5:"我希望我們可以各退一步，下次先說一聲，也讓彼此有點空間",};
+    S.stage="q";S.fb="";S.view="f1";save();render();toast("已填入示範情境，可以直接去功能二看看");};
+  $("reset").onclick=function(){if(!$("reset").dataset.s){$("reset").dataset.s=1;$("reset").textContent="再按一次確定清除";setTimeout(function(){delete $("reset").dataset.s;$("reset").textContent="清除所有內容"},3000);return}
+    try{localStorage.removeItem(KEY)}catch(e){}
+    S={view:"home",f1:{a:"",b:"",c:"",d:"",priv:true},f2:{q1:"",q2:[],q3:"",q4:"",q5:""},fb:"",gen:0,stage:"q",confirmed:false,p:"me"};
+    delete $("reset").dataset.s;$("reset").textContent="清除所有內容";render();toast("已清空")};
+  $("mkcard").onclick=mkCard;$("remake").onclick=mkCard;$("savecard").onclick=saveCard;
+  render();
+}
+init();
+</script>
+</body>
+</html>
